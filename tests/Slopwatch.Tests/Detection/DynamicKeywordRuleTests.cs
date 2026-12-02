@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis.CSharp;
+using Slopwatch.Baseline;
 using Slopwatch.Detection;
 using Slopwatch.Detection.Rules;
 using Xunit;
@@ -1062,6 +1063,48 @@ public class TestClass
         Assert.Equal("SW021", result.RuleId);
         Assert.Equal(11, result.LineNumber);
     }
+
+    #region Display Snippet vs Baseline Identity
+
+    [Fact]
+    public void Test_CodeSnippetDoesNotLeakStructuralPath()
+    {
+        // The structural path + sibling fingerprint is a baseline hash input, not display text.
+        // Every other rule keeps it in DetectionResult.Identity; SW021 must too, otherwise the
+        // JSON `codeSnippet` field and console `Code:` line show Roslyn node paths and SHA-256
+        // fingerprints to the user.
+        const string code = @"
+namespace Billing;
+
+public sealed class RenewalDateConverter() : ValueConverter<dynamic, DateTimeOffset>(
+    v => v.Value,
+    v => v);";
+        var result = Assert.Single(RunRule(CreateTestContext(code)));
+
+        Assert.NotNull(result.CodeSnippet);
+        Assert.StartsWith("public sealed class RenewalDateConverter()", result.CodeSnippet);
+        Assert.DoesNotContain("CompilationUnit", result.CodeSnippet);
+        Assert.DoesNotContain("IdentifierName", result.CodeSnippet);
+
+        Assert.NotNull(result.Identity);
+        Assert.Contains("CompilationUnit", result.Identity);
+        Assert.NotEqual(result.CodeSnippet, result.Identity);
+    }
+
+    [Fact]
+    public void Test_BaselineIdentityUnchangedFromV050()
+    {
+        // Hash written by `slopwatch init` (v0.5.0) for this exact file at src/TestFile.cs.
+        // Separating display text from identity must not invalidate existing SW021 baselines.
+        const string code = "public class TestClass\n{\n    public void Process(dynamic input)\n    {\n    }\n}\n";
+        var result = Assert.Single(RunRule(CreateTestContext(code)));
+
+        Assert.Equal(
+            "94217e8a5068556b",
+            BaselineEntry.ComputeStructuralHash(result.RuleId, "src/TestFile.cs", result.BaselineIdentity));
+    }
+
+    #endregion
 
     #region Helper Methods
 
