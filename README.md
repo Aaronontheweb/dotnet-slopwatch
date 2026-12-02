@@ -120,6 +120,37 @@ slopwatch analyze --fail-on error
 slopwatch analyze --fail-on warning
 ```
 
+### Example: A Failed Run
+
+Here, an agent "fixed" a flaky test by skipping it, adding a `Task.Delay`, and swallowing a concurrency exception in the code under test. Slopwatch reports each new violation with its location, the offending code, and a suggested fix, then exits with code `1`:
+
+```text
+$ slopwatch analyze
+src/Billing/SubscriptionService.cs(14,9): error SW003: Empty catch block swallows exceptions without handling
+    Code: catch (DbUpdateConcurrencyException)
+        {
+        }
+    Fix: Add proper exception handling (log the error, or handle the error condition). If the empty catch is intentional, use [SlopwatchSuppress("SW003", "reason with 20+ chars")]
+
+tests/Billing.Tests/SubscriptionServiceSpecs.cs(13,6): error SW001: Test method 'Should_publish_renewal_event' is disabled: Flaky on CI - will revisit
+    Code: Fact(Skip = "Flaky on CI - will revisit")
+    Fix: Remove the Skip/Ignore attribute and fix the test so it passes. If the test must be disabled, use [SlopwatchSuppress("SW001", "reason with 20+ chars")]
+
+tests/Billing.Tests/SubscriptionServiceSpecs.cs(18,15): warning SW004: Test uses Task.Delay(2000) which may indicate a timing-dependent test
+    Code: Task.Delay(2000)
+    Fix: Replace Task.Delay with proper synchronization (TaskCompletionSource, SemaphoreSlim, or test framework's async helpers). If delay is intentional (testing timeouts), use [SlopwatchSuppress("SW004", "reason with 20+ chars")]
+
+
+Scan complete: 3 issue(s) found
+  Errors: 2
+  Warnings: 1
+
+$ echo $?
+1
+```
+
+The same results are available as structured data via `--output json`, which includes `ruleId`, `severity`, `filePath`, `lineNumber`, `codeSnippet`, and `suggestedFix` for each finding.
+
 ### Performance
 
 If you're concerned about performance on large projects, use `--stats` to see how many files are being analyzed and how long it takes:
