@@ -559,7 +559,7 @@ dynamic second = 2;
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]
@@ -578,7 +578,7 @@ public class TestClass
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]
@@ -727,7 +727,7 @@ public class TestClass
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]
@@ -750,7 +750,7 @@ public class TestClass
         // Assert - the parameter is occurrence 2 of 2 in both modes
         var fullParam = fullResults.Single(r => r.LineNumber == 5);
         var scopedParam = Assert.Single(scopedResults);
-        Assert.Equal(fullParam.CodeSnippet, scopedParam.CodeSnippet);
+        Assert.Equal(fullParam.BaselineIdentity, scopedParam.BaselineIdentity);
         Assert.Contains("occurrence 2 of 2", scopedParam.CodeSnippet);
     }
 
@@ -814,7 +814,7 @@ public class TestClass
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]
@@ -844,7 +844,7 @@ public class B
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]
@@ -912,7 +912,7 @@ public class TestClass
 
         // Assert
         Assert.Equal(2, results.Count);
-        Assert.NotEqual(results[0].CodeSnippet, results[1].CodeSnippet);
+        Assert.NotEqual(results[0].BaselineIdentity, results[1].BaselineIdentity);
     }
 
     [Fact]

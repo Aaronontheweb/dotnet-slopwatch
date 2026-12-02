@@ -46,7 +46,7 @@ public class DynamicKeywordIdentityTests
         for (var i = 0; i < nodes.Length; i++)
         {
             // This checks the invariant itself, including previously unhandled wrappers.
-            Assert.Equal(nodes[i].AncestorsAndSelf().Count(), ReadPath(results[i].CodeSnippet!).Count);
+            Assert.Equal(nodes[i].AncestorsAndSelf().Count(), ReadPath(results[i].Identity!).Count);
         }
 
         var baseline = BaselineFile.Create(new[] { results[0] }, "/test");
@@ -71,7 +71,7 @@ public class DynamicKeywordIdentityTests
 
         Assert.Equal(4, added.LineNumber);
         Assert.False(baseline.IsBaselined(added, "/test"));
-        Assert.Equal(full[0].CodeSnippet, added.CodeSnippet);
+        Assert.Equal(full[0].BaselineIdentity, added.BaselineIdentity);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class DynamicKeywordIdentityTests
     }
 
     private static string Hash(DetectionResult result) =>
-        BaselineEntry.ComputeHash(result.RuleId, "TestFile.cs", result.CodeSnippet!);
+        BaselineEntry.ComputeStructuralHash(result.RuleId, "TestFile.cs", result.BaselineIdentity);
 
     private static List<string> ReadPath(string snippet)
     {
