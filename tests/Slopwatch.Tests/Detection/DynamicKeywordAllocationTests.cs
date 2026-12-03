@@ -123,14 +123,14 @@ public class DynamicKeywordAllocationTests
     }
 
     /// <summary>
-    /// Measures the UTF-16 byte size of every snippet the rule emits.
+    /// Measures the UTF-16 byte size of every snippet and identity the rule emits.
     /// </summary>
     private static long MeasureEmittedPayloadBytes(string code)
     {
         var tree = CSharpSyntaxTree.ParseText(code);
         long chars = 0;
         foreach (var result in RunRuleCollect(tree, code))
-            chars += result.CodeSnippet?.Length ?? 0;
+            chars += (result.CodeSnippet?.Length ?? 0) + (result.Identity?.Length ?? 0);
 
         return chars * sizeof(char);
     }

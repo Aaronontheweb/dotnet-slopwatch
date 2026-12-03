@@ -164,9 +164,15 @@ public sealed class DynamicKeywordRule : IDetectionRule
                 lineNumber,
                 location.StartLinePosition.Character + 1,
                 "Use of 'dynamic' bypasses compile-time type checking",
-                BuildSnippet(node, scopeText[scope], ordinals[node], scopeCounts[scope], identity),
+                BuildDisplaySnippet(scopeText[scope], ordinals[node], scopeCounts[scope]),
                 "Replace 'dynamic' with a concrete type, a generic type parameter, or an interface. If dynamic is genuinely required (COM interop, dynamic proxy boundary), use [SlopwatchSuppress(\"SW021\", \"reason with 20+ chars\", \"Interop\")]"
-            );
+            )
+            {
+                // The structural path is a baseline hash input, not display text. The string is
+                // byte-identical to what earlier versions stored in CodeSnippet, so existing SW021
+                // baseline entries continue to match.
+                Identity = BuildSnippet(node, scopeText[scope], ordinals[node], scopeCounts[scope], identity)
+            };
         }
     }
 
@@ -276,7 +282,17 @@ public sealed class DynamicKeywordRule : IDetectionRule
     }
 
     /// <summary>
+    /// Builds the human-readable snippet: the enclosing source, plus an occurrence marker when
+    /// the scope contains more than one <c>dynamic</c>.
+    /// </summary>
+    private static string BuildDisplaySnippet(string scopeText, int occurrence, int total)
+        => total <= 1
+            ? scopeText
+            : string.Concat(scopeText, $"\n// dynamic occurrence {occurrence} of {total}");
+
+    /// <summary>
     /// Combines an occurrence's structural identity with its enclosing source snippet.
+    /// This is the baseline identity, not display text.
     /// </summary>
     private static string BuildSnippet(
         SyntaxNode node, string scopeText, int occurrence, int total, IdentityCache identity)
